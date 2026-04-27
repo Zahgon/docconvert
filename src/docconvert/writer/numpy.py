@@ -55,13 +55,7 @@ class NumpyWriter(GoogleWriter):
         Args:
             header (str): Header to write out.
         """
-        is_first_section = len(self.output) == 1 and self.output[-1].endswith(
-            self._quotes + "\n"
-        )
-        if not is_first_section and self.output[-1] != "\n":
-            self.write_line("")
-        self.write_line(header.title(), append=False)
-        self.write_line("-" * len(header))  # underline
+        pass
 
     def write_directive(self, element):
         """Writes a numpy directive section to output lines.
@@ -69,10 +63,7 @@ class NumpyWriter(GoogleWriter):
         Args:
             element (tuple): The docstring element.
         """
-        self.write_section_header(self._directive_title[element[0]])
-        for line in element[1]:
-            line = self.convert_epytext_markup(line)
-            self.write_line(line)
+        pass
 
     def write_var(self, var, use_optional=True):
         """Write a single variable definition in numpy style.
@@ -82,26 +73,7 @@ class NumpyWriter(GoogleWriter):
             use_optional (bool): Whether to add "optional" in the type
                 if the argument is optional.
         """
-        name = var.name
-        if name == self._vararg:
-            name = "*" + name
-        if var.name == self._kwarg:
-            name = "**" + name
-
-        optional = ""
-        if use_optional and self.config.output.use_optional and var.optional:
-            optional = "optional"
-        kind = var.kind if self.config.output.use_types else ""
-        kind = self.remove_back_ticks(kind)
-        kind = self.convert_epytext_markup(kind, in_type=True)
-        kind = ", ".join(filter(None, (kind, optional)))
-        if kind:
-            kind = " : {0}".format(kind)
-
-        name = "{0}{1}".format(name, kind)
-        self.write_line(name)
-        if var.desc:
-            self.write_desc(var.desc, hanging=False)
+        pass
 
     def write_raises(self, element):
         """Write a raises section in numpy style to output lines.
@@ -109,14 +81,7 @@ class NumpyWriter(GoogleWriter):
         Args:
             element (tuple): The docstring element.
         """
-        self.write_section_header("Raises")
-        for var in self.doc.raise_fields:
-            kind = self.remove_back_ticks(var.kind)
-            kind = self.convert_epytext_markup(kind, in_type=True)
-            if kind:
-                self.write_line(kind)
-            if var.desc:
-                self.write_desc(var.desc, hanging=False)
+        pass
 
     def write_returns(self, element):
         """Write a return section in google style to output lines.
@@ -124,15 +89,7 @@ class NumpyWriter(GoogleWriter):
         Args:
             element (tuple): The docstring element.
         """
-        self.write_section_header("Returns")
-        kind = self.remove_back_ticks(self.doc.return_field.kind)
-        kind = self.convert_epytext_markup(kind, in_type=True)
-        # Return type is not optional for numpy docstrings
-        if not kind:
-            kind = "unknown"
-        self.write_line(kind)
-        if self.doc.return_field.desc:
-            self.write_desc(self.doc.return_field.desc, hanging=False)
+        pass
 
     def write_raw(self, lines):
         """Write raw element to output lines.

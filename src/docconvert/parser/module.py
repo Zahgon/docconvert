@@ -71,7 +71,7 @@ def default_docstring(start, end, lines):
                 kwarg=None,
             )
     """
-    return RawDocstring(start, end, lines, [], [], None, None)
+    pass
 
 
 class TokenStream(object):
@@ -123,15 +123,7 @@ class TokenStream(object):
         Raises:
             StopIteration: If the iterator is exhausted.
         """
-        if not self.current:
-            raise StopIteration
-        current = self.current
-        try:
-            new_token = next(self._generator, None)
-        except IndentationError:
-            new_token = None
-        self.current = Token(*new_token) if new_token else None
-        return current
+        pass
 
     def skip(self, kinds=(), values=()):
         """Skip through tokens of the specified kinds or values.
@@ -140,10 +132,7 @@ class TokenStream(object):
             kinds (Iterable(int)): List of token kinds to skip.
             values (Iterable(int)): List of token values to skip.
         """
-        while self.current and (
-            self.current.kind in kinds or self.current.value in values
-        ):
-            self.next()
+        pass
 
     def skip_until(self, kinds=(), values=()):
         """Skip through tokens until a matching token is found.
@@ -155,10 +144,7 @@ class TokenStream(object):
             kinds (Iterable(int)): List of token kinds to skip until.
             values (Iterable(int)): List of token values to skip until.
         """
-        while self.current:
-            if self.current.kind in kinds or self.current.value in values:
-                break
-            self.next()
+        pass
 
     def consume(self, kind):
         """Consume current token and check kind.
@@ -166,9 +152,7 @@ class TokenStream(object):
         Args:
             kind (int): Expected token kind of the current token.
         """
-        if self.current:
-            assert self.current.kind == kind
-            self.next()
+        pass
 
 
 class ModuleParser(object):
@@ -202,11 +186,7 @@ class ModuleParser(object):
         Returns:
             str: The current line.
         """
-        line = ""
-        if self.current_line_num < len(self.lines):
-            line = self.lines[self.current_line_num]
-            self.current_line_num += 1
-        return line
+        pass
 
     def _get_tokens(self, start):
         """Gets token stream for tokens starting at a specific line.
@@ -217,12 +197,7 @@ class ModuleParser(object):
         Returns:
             TokenStream: A stream of Token namedtuples.
         """
-        # take advantage of tokenize.generate_tokens:
-        #     an undocumented, backwards compatible, API for using
-        #     tokenize with strings
-        self.current_line_num = start
-        generator = tokenize.generate_tokens(self._get_next_line)
-        return TokenStream(generator)
+        pass
 
     def _find_docstring(self, tokens, start):
         """Find exact line start and line end of the docstring.
@@ -235,17 +210,7 @@ class ModuleParser(object):
             tuple(int, int) or None: Tuple containing start and end line
             of docstring if it exists, else None.
         """
-        # calculate line index offset because token lines start at 1
-        # and are relative to the starting line
-        docstring = None
-        line_offset = start - 1
-        tokens.skip(kinds=(tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE))
-        if tokens.current and tokens.current.kind == tokenize.STRING:
-            docstring = (
-                tokens.current.start[0] + line_offset,
-                tokens.current.end[0] + line_offset + 1,
-            )
-        return docstring
+        pass
 
     def _parse_definition(self, start):
         """Parse through start of class or func def and find docstring.
@@ -257,23 +222,7 @@ class ModuleParser(object):
             tuple(int, int) or None: Tuple containing start and end line
             of docstring if it exists, else None.
         """
-        docstring = None
-        tokens = self._get_tokens(start)
-        # skip decorators
-        tokens.skip_until(values=("def", "class"))
-        while tokens.current:
-            if tokens.current.kind == tokenize.NEWLINE:
-                tokens.consume(tokenize.NEWLINE)
-                tokens.skip(kinds=(tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE))
-                # if there is no indent after the definition then we
-                # skip because one line functions cannot have docstrings
-                if tokens.current and tokens.current.kind == tokenize.INDENT:
-                    tokens.consume(tokenize.INDENT)
-                    docstring = self._find_docstring(tokens, start)
-                break
-            # skip through multi-line args, kwargs, and annotations
-            tokens.next()
-        return docstring
+        pass
 
     def _visit_module(self, node):
         """Add module docstring if it exists.
@@ -281,14 +230,7 @@ class ModuleParser(object):
         Args:
             node (ast.Module): The ast node defining a Python module.
         """
-        first_line = 0
-        tokens = self._get_tokens(first_line)
-        docstring = self._find_docstring(tokens, first_line)
-        if docstring:
-            start, end = docstring
-            self.docstrings.append(default_docstring(start, end, self.lines[start:end]))
-
-        self._visit_children(node)
+        pass
 
     def _visit_functiondef(self, node):
         """Add function docstring if it exists.
@@ -297,15 +239,7 @@ class ModuleParser(object):
             node (ast.FunctionDef): The ast node defining the start of
                 a function definition.
         """
-        docstring = self._parse_definition(node.lineno - 1)
-        if docstring:
-            start, end = docstring
-            all_args = _get_arguments(node.args)
-            self.docstrings.append(
-                RawDocstring(start, end, self.lines[start:end], *all_args)
-            )
-
-        self._visit_children(node)
+        pass
 
     def _visit_asyncfunctiondef(self, node):
         """Add function docstring if it exists.
@@ -314,7 +248,7 @@ class ModuleParser(object):
             node (ast.AsyncFunctionDef): The ast node defining the start of
                 a function definition.
         """
-        return self._visit_functiondef(node)
+        pass
 
     def _visit_classdef(self, node):
         """Add class docstring if it exists.
@@ -323,12 +257,7 @@ class ModuleParser(object):
             node (ast.ClassDef): The ast node defining the start of
                 a class definition.
         """
-        docstring = self._parse_definition(node.lineno - 1)
-        if docstring:
-            start, end = docstring
-            self.docstrings.append(default_docstring(start, end, self.lines[start:end]))
-
-        self._visit_children(node)
+        pass
 
     def _visit_assign(self, node):
         """Add an attribute docstring, if the node is an attribute assignment.
@@ -336,12 +265,7 @@ class ModuleParser(object):
         Args:
             node (ast.Assign): The ast node defining an assignment.
         """
-        siblings = self._siblings[-1]
-        next_sibling = siblings.peek(None)
-        if isinstance(next_sibling, ast.Expr) and _is_string_node(next_sibling.value):
-            start, end = _get_string_start_end(next_sibling.value)
-            self.docstrings.append(default_docstring(start, end, self.lines[start:end]))
-            next(siblings)  # Consume the next sibling since we already processed it
+        pass
 
     def _visit_children(self, node):
         """Iterate children of this node and process them.
@@ -349,11 +273,7 @@ class ModuleParser(object):
         Args:
             node (ast.Node): An AST node to iterate under.
         """
-        children = _Peekable(ast.iter_child_nodes(node))
-        self._siblings.append(children)
-        for child in children:
-            self._generic_visit(child)
-        self._siblings.pop()
+        pass
 
     def _generic_visit(self, node):
         """Visit a node.
@@ -364,14 +284,7 @@ class ModuleParser(object):
         Args:
             node (ast.Node): An AST node, of any type, to visit.
         """
-        node_type = node.__class__.__name__.lower()
-        visit_func = getattr(self, "_visit_" + node_type, None)
-        if visit_func:
-            visit_func(node)
-        # Skip anything that creates a new scope because we only want
-        # to visit Assign nodes that are in modules or classes.
-        elif node_type not in ("lambda", "genexpr"):
-            self._visit_children(node)
+        pass
 
     def parse(self):
         """Parse python file for docstrings.
@@ -380,12 +293,7 @@ class ModuleParser(object):
         and class docstrings. Each docstring found will be appended to
         the docstrings attribute.
         """
-        self.current_line_num = 0
-        self.docstrings = []
-        self._siblings = []
-        source = "".join(self.lines)
-        tree = ast.parse(source)
-        self._generic_visit(tree)
+        pass
 
 
 def _get_arguments(arguments):
@@ -398,64 +306,27 @@ def _get_arguments(arguments):
         tuple(list(str), list(str)): A 2-tuple containing list of arg
         names and list of keyword names.
     """
-    args = []
-    keywords = []
-    vararg = None
-    kwarg = None
-    num_args = len(arguments.args) - len(arguments.defaults)
-
-    for arg in arguments.args[:num_args]:
-        args.append(_get_arg_name(arg))
-    if arguments.vararg:
-        vararg = _get_var_arg(arguments.vararg)
-
-    for keyword in arguments.args[num_args:]:
-        keywords.append(_get_arg_name(keyword))
-    if sys.version_info[0] >= 3:
-        for keyword in arguments.kwonlyargs:
-            keywords.append(_get_arg_name(keyword))
-    if arguments.kwarg:
-        kwarg = _get_var_arg(arguments.kwarg)
-    return args, keywords, vararg, kwarg
+    pass
 
 
 def _get_var_arg(arg):
     """Helper function to get var arg name depending on py version."""
-    # before version 3.4 varargs were saved in the ast as str
-    if sys.version_info < (3, 4):
-        return arg
-    return arg.arg
+    pass
 
 
 def _get_arg_name(arg):
     """Helper function to get arg name for any py version."""
-    # in python 2 args are stored as Name objects in the ast
-    if sys.version_info[0] < 3:
-        return arg.id
-    return arg.arg
+    pass
 
 
 def _is_string_node(node):
     """Check if ast node is a string constant for any py version."""
-    # before version 3.8 strings were ast.Str
-    if sys.version_info < (3, 8):
-        return isinstance(node, ast.Str)
-    # after version 3.8 strings are ast.Constant
-    else:
-        return isinstance(node, ast.Constant) and isinstance(node.s, str)
+    pass
 
 
 def _get_string_start_end(node):
     """Get the start and end line for a string ast node."""
-    # before version 3.8 node.lineno was end
-    if sys.version_info < (3, 8):
-        start = node.lineno - node.s.count("\n") - 1
-        end = node.lineno
-    # after version 3.8 node.lineno is start and node.lineno_end is end
-    else:
-        start = node.lineno - 1
-        end = node.end_lineno
-    return start, end
+    pass
 
 
 class _Peekable(object):
@@ -473,7 +344,7 @@ class _Peekable(object):
         return self
 
     def next(self):
-        return self.__next__()
+        pass
 
     def __next__(self):
         if self.peeked:
@@ -484,10 +355,4 @@ class _Peekable(object):
 
     def peek(self, default=None):
         """Peak at next item in generator."""
-        if not self.peeked:
-            try:
-                self.peek_value = next(self.generator)
-                self.peeked = True
-            except StopIteration:
-                return default
-        return self.peek_value
+        pass

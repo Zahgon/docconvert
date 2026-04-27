@@ -10,10 +10,7 @@ def get_indent(line):
     Returns:
         int: The length of the indent
     """
-    for idx, char in enumerate(line):
-        if not char.isspace():
-            return idx
-    return len(line)
+    pass
 
 
 def is_indented(line, indent=1, exact=False):
@@ -29,14 +26,7 @@ def is_indented(line, indent=1, exact=False):
     Returns:
         bool: True if the line has the indent.
     """
-    for idx, char in enumerate(line):
-        if idx >= indent:
-            if exact:
-                return not char.isspace()
-            return True
-        elif not char.isspace():
-            return False
-    return False
+    pass
 
 
 def dedent(line, indent):
@@ -49,7 +39,7 @@ def dedent(line, indent):
     Returns:
         str: The dedented line.
     """
-    return line[indent:]
+    pass
 
 
 def dedent_by_minimum(lines):
@@ -61,7 +51,4 @@ def dedent_by_minimum(lines):
     Returns:
         list(str): The dedented lines.
     """
-    dedent_len = 0
-    if lines:
-        dedent_len = min((get_indent(line) for line in lines if line))
-    return [dedent(line, dedent_len) for line in lines]
+    pass

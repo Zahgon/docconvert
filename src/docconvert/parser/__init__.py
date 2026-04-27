@@ -38,19 +38,4 @@ def get_parser(lines, input_style=None):
     Raises:
         ValueError: If input style is not supported.
     """
-    doc_parser = BaseParser
-    input_style = input_style or InputStyle.GUESS
-    try:
-        input_style = InputStyle(input_style)
-    except ValueError:
-        raise ValueError("{0} not a supported parser style.".format(input_style))
-    if input_style != InputStyle.GUESS:
-        doc_parser = _PARSERS[input_style]
-    else:
-        for line in lines:
-            line = line.strip().lower()
-            for parser in _PARSERS.values():
-                if parser.match(line):
-                    doc_parser = parser
-                    break
-    return doc_parser
+    pass

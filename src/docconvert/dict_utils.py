@@ -11,11 +11,4 @@ def setup_map(items):
     Returns:
         dict(str, function): A mapping of string to function.
     """
-    mapping = {}
-    for sublist, func in items:
-        if isinstance(sublist, tuple):
-            for field in sublist:
-                mapping[field] = func
-        else:
-            mapping[sublist] = func
-    return mapping
+    pass

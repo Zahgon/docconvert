@@ -102,10 +102,7 @@ class BaseWriter(object):
             int: The shifted maximum line length taking into account
             the docstring section indent.
         """
-        prefix_indent_length = len(self._section_indent)
-        if self._using_tabs:
-            prefix_indent_length *= self.config.output.tab_length
-        return max_length - prefix_indent_length
+        pass
 
     def _is_longer_than_max(self, line, indent=0):
         """Checks if line is longer than max line length.
@@ -117,8 +114,7 @@ class BaseWriter(object):
         Returns:
             bool: Whether the line is longer than the max line length.
         """
-        length = (indent * len(self.config.output.standard_indent)) + len(line)
-        return length > self._max_length
+        pass
 
     def _reformat_lines(self, lines, indent, hanging=True):
         """Indents lines and realigns based on max line length.
@@ -136,38 +132,7 @@ class BaseWriter(object):
         Returns:
             list(str): The reformatted lines.
         """
-        wrap_length = self._max_length
-        # If we are using tabs, we must change wrap length because tabs
-        # are only counted as length 1 in python string.
-        if self._using_tabs:
-            # Consider wrap length for subsequent indents as well.
-            prefix_tab_length = (indent + int(hanging)) * self.config.output.tab_length
-            wrap_length = self._max_length - prefix_tab_length
-
-        replace_to = 0
-        new_lines = []
-        initial_indent = indent
-        realigning = self.config.output.realign
-        for i, line in enumerate(lines):
-            if i == 1 and hanging:
-                indent += 1
-            if not line or line_utils.is_indented(line):
-                realigning = False
-            if not realigning:
-                new_lines.append((indent * self._indent) + line)
-            else:
-                replace_to = i + 1
-        if replace_to:
-            realign = " ".join(lines[:replace_to])
-            subsequent_indent = indent if hanging else initial_indent
-            realigned_lines = textwrap.wrap(
-                realign,
-                wrap_length,
-                initial_indent=(initial_indent * self._indent),
-                subsequent_indent=(subsequent_indent * self._indent),
-            )
-            new_lines = realigned_lines + new_lines
-        return new_lines
+        pass
 
     def write_line(self, line, indent=0, append=False, force=False):
         """Write a line with the proper indentation.
@@ -225,20 +190,7 @@ class BaseWriter(object):
             hanging (bool): Whether or not lines under the first line
                 have a hanging indent.
         """
-        # Convert any lines before realigning so we are converting source
-        desc = [self.convert_epytext_markup(line) for line in desc]
-        if header:
-            if self._is_longer_than_max(header, indent):
-                self.write_line(header, indent)
-                next_indent = indent + 1 if hanging else indent
-                desc = self._reformat_lines(desc, next_indent, hanging=False)
-            else:
-                desc.insert(0, header)
-                desc = self._reformat_lines(desc, indent, hanging=hanging)
-        else:
-            desc = self._reformat_lines(desc, indent, hanging=hanging)
-        for line in desc:
-            self.write_line(line)
+        pass
 
     @abc.abstractmethod
     def write_directive(self, element):
@@ -359,23 +311,11 @@ class BaseWriter(object):
         Returns:
             str: The string with replaceable back ticks removed.
         """
-        if not text or not self.backtick_regex:
-            return text
-        return re.sub(self.backtick_regex, r"\g<text>", text)
+        pass
 
     def _replace_epytext_markup(self, match, in_type=False):
         """Helper used in re.sub to replace epytext markup matches."""
-        text = match.group(2)
-        if match.group(1) == "I":
-            return "*{}*".format(text)
-        elif match.group(1) == "B":
-            return "**{}**".format(text)
-        elif match.group(1) == "M":
-            return ":math:`{}`".format(text)
-        elif match.group(1) == "C":
-            if not in_type or not self.remove_epytext_types:
-                return "``{}``".format(text)
-        return text
+        pass
 
     def convert_epytext_markup(self, text, in_type=False):
         """Converts epytext markup syntax to reST syntax.
@@ -432,11 +372,7 @@ class BackTickRemovalOption(enum.Enum):
         Returns:
             BackTickRemovalOption: The removal option enum value.
         """
-        if value is True:
-            value = "true"
-        if value is False:
-            value = "false"
-        return cls(value)
+        pass
 
 
 class EpytextMarkupConvertOption(enum.Enum):
@@ -477,11 +413,7 @@ class EpytextMarkupConvertOption(enum.Enum):
         Returns:
             EpytextBracketConvertOption: The removal option enum value.
         """
-        if value is True:
-            value = "true"
-        if value is False:
-            value = "false"
-        return cls(value)
+        pass
 
 
 class InvalidDocstringElementError(Exception):

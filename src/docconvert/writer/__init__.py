@@ -39,8 +39,4 @@ def get_writer(output_style):
     Raises:
         ValueError: If output style is not supported.
     """
-    try:
-        output_style = OutputStyle(output_style)
-    except ValueError:
-        raise ValueError("{0!r} not a supported writer style.".format(output_style))
-    return _WRITERS[output_style]
+    pass

@@ -138,7 +138,7 @@ class Docstring(object):
                 TYPE must be a ``str``.
                 DATA must be a ``str`` or a ``list(str)``.
         """
-        self.elements.append(element)
+        pass
 
     def add_arg(self, arg, kind=None, desc=None, optional=False):
         """Add an argument to the docstring.
@@ -149,13 +149,7 @@ class Docstring(object):
             desc (list(str)): The description of the argument.
             optional (bool): True if the argument is an optional keyword.
         """
-        name = arg.lstrip("*")
-        if not self.arg_fields:
-            self.elements.append(("args",))
-        if name in self.arg_fields:
-            self.arg_fields[name].update(kind=kind, desc=desc, optional=optional)
-        else:
-            self.arg_fields[name] = Field(name, kind, desc, optional)
+        pass
 
     def add_attribute(self, var, kind=None, desc=None):
         """Add an attribute to the docstring.
@@ -165,12 +159,7 @@ class Docstring(object):
             kind (str): The type of the attribute.
             desc (list(str)): The description of the attribute.
         """
-        if not self.attribute_fields:
-            self.elements.append(("attributes",))
-        if var in self.attribute_fields:
-            self.attribute_fields[var].update(kind=kind, desc=desc)
-        else:
-            self.attribute_fields[var] = Field(var, kind, desc)
+        pass
 
     def add_return(self, kind=None, desc=None):
         """Add a return to the docstring.
@@ -179,11 +168,7 @@ class Docstring(object):
             kind (str): The type of the return.
             desc (list(str)): The description of the return.
         """
-        if not self.return_field:
-            self.elements.append(("return",))
-            self.return_field = Field("", kind, desc, False)
-        else:
-            self.return_field.update(kind=kind, desc=desc)
+        pass
 
     def add_raises(self, kind, desc=None):
         """Adds a raises error to the docstring.
@@ -192,9 +177,7 @@ class Docstring(object):
             kind (str): The type of the error raised.
             desc (list(str)): The description of the error raised.
         """
-        if not self.raise_fields:
-            self.elements.append(("raises",))
-        self.raise_fields.append(Field("", kind, desc))
+        pass
 
     def add_arg_type(self, name, kind):
         """Adds a type to an argument in the docstring.
@@ -203,11 +186,7 @@ class Docstring(object):
             name (str): The name of the argument.
             kind (str): The type of the argument.
         """
-        name = name.lstrip("*")
-        if name in self.arg_fields:
-            self.arg_fields[name].update(kind=kind)
-        else:
-            self.add_arg(name, kind=kind)
+        pass
 
     def add_attribute_type(self, name, kind):
         """Adds a type to an attribute in the docstring.
@@ -216,10 +195,7 @@ class Docstring(object):
             name (str): The name of the attribute.
             kind (str): The type of the attribute.
         """
-        if name in self.attribute_fields:
-            self.attribute_fields[name].update(kind=kind)
-        else:
-            self.add_attribute(name, kind=kind)
+        pass
 
     def add_return_type(self, kind):
         """Adds a type to the return of the docstring.
@@ -227,7 +203,4 @@ class Docstring(object):
         Args:
             kind (str): The type of the return.
         """
-        if self.return_field:
-            self.return_field.update(kind=kind)
-        else:
-            self.add_return(kind=kind)
+        pass

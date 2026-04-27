@@ -89,51 +89,7 @@ def convert_file(filepath, config, in_place):
         in_place (bool): Whether to write to the file in place (True)
             or output a diff to stdout (False).
     """
-    with open(filepath, "r") as in_file:
-        src_lines = in_file.readlines()
-    module = parser.ModuleParser(src_lines)
-    module.parse()
-    new_lines = copy.copy(src_lines)
-    # Replace docstrings in reverse module order, from the bottom up,
-    # so that docstring line numbers are not changed
-    docstrings = sorted(module.docstrings, key=lambda x: x.start, reverse=True)
-    for raw_doc in docstrings:
-        # set up parameters
-        keywords = raw_doc.keywords + [raw_doc.kwarg]
-        # parse docstring lines
-        doc_parser = parser.get_parser(raw_doc.lines, config.input_style)
-        doc_parser = doc_parser(raw_doc.lines, keywords=keywords)
-        doc_parser.parse()
-        # write new docstring lines
-        doc_writer = writer.get_writer(config.output_style)
-        doc_writer = doc_writer(
-            doc_parser.doc,
-            doc_parser.raw_indent,
-            config,
-            kwarg=raw_doc.kwarg,
-            vararg=raw_doc.vararg,
-        )
-        new_doc = doc_writer.write()
-        new_lines[raw_doc.start : raw_doc.end] = new_doc
-
-    if in_place:
-        with open(filepath, "w") as out_file:
-            out_file.writelines(new_lines)
-        return None
-    else:
-        src_prefix = "a"
-        dest_prefix = "b"
-        if not filepath.startswith(os.sep):
-            src_prefix += os.sep
-            dest_prefix += os.sep
-        return list(
-            difflib.unified_diff(
-                src_lines,
-                new_lines,
-                fromfile=src_prefix + filepath,
-                tofile=dest_prefix + filepath,
-            )
-        )
+    pass
 
 
 class _ConvertDocstring(object):
@@ -211,4 +167,4 @@ def convert(source, threads=0, config=None, in_place=False):
 
 def _ignore_sigint():
     """Initializer function to ignore ctrl+c sigint in child process."""
-    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    pass

@@ -54,17 +54,7 @@ class RestParser(BaseParser):
             bool, re.MatchObject or None: Whether the line matches a
             reST token and the match object if it exists.
         """
-        match = re.search(cls._field_re, line)
-        matches_rest = False
-        if match:
-            field = match.group(1).lower()
-            if match.group(2) and match.group(3):
-                matches_rest = field in cls._triple_fields
-            elif match.group(2):
-                matches_rest = field in cls._double_fields
-            else:
-                matches_rest = field in cls._single_fields
-        return matches_rest, match
+        pass
 
     @classmethod
     def match(cls, line):
@@ -76,8 +66,7 @@ class RestParser(BaseParser):
         Returns:
             bool: Whether the line matches a reST token.
         """
-        matches_rest, _ = cls._match_rest(line)
-        return matches_rest
+        pass
 
     def __init__(self, lines, **kwargs):
         """
@@ -106,18 +95,7 @@ class RestParser(BaseParser):
         Raises:
             NotParsableError: If the line cannot be parsed.
         """
-        matches_rest, match = self._match_rest(self.current_line)
-        if matches_rest:
-            # get the right parse function and call it
-            field = match.group(1).lower()
-            self._parse_map[field](match)
-            return
-
-        match = re.search(self._directive_re, self.current_line)
-        if match and match.group(1) in self._directives:
-            self.parse_directive(match)
-            return
-        raise NotParsableError()
+        pass
 
     def parse_arg(self, match):
         """Parses a reST argument field.
@@ -126,14 +104,7 @@ class RestParser(BaseParser):
             match (re.MatchObject): The match object for the
                 field expression.
         """
-        kind = None
-        arg = match.group(2)
-        if match.group(3):
-            kind = match.group(2)
-            arg = match.group(3)
-        desc = self.parse_body(startpos=match.end())
-        optional = arg.lstrip("*") in self._keywords
-        self.doc.add_arg(arg, kind, desc, optional)
+        pass
 
     def parse_type(self, match):
         """Parses a reST type field.
@@ -147,16 +118,7 @@ class RestParser(BaseParser):
             match (re.MatchObject): The match object for the
                 field expression.
         """
-        field = match.group(1).lower()
-        arg = match.group(2).lstrip("*")
-        kind = " ".join(self.parse_body(startpos=match.end()))
-        is_attribute = (
-            arg in self.doc.attribute_fields and arg not in self.doc.arg_fields
-        )
-        if field == "vartype" or is_attribute:
-            self.doc.add_attribute_type(arg, kind)
-        else:
-            self.doc.add_arg_type(arg, kind)
+        pass
 
     def parse_return(self, match):
         """Parses return and return type fields.
@@ -165,13 +127,7 @@ class RestParser(BaseParser):
             match (re.MatchObject): The match object for the
                 field expression.
         """
-        field = match.group(1).lower()
-        body = self.parse_body(startpos=match.end())
-        if field in ("rtype", "returntype"):
-            kind = " ".join(body)
-            self.doc.add_return_type(kind)
-        else:
-            self.doc.add_return(desc=body)
+        pass
 
     def parse_var(self, match):
         """Parses reST variable fields.
@@ -180,13 +136,7 @@ class RestParser(BaseParser):
             match (re.MatchObject): The match object for the
                 field expression.
         """
-        kind = None
-        var = match.group(2)
-        if match.group(3):
-            kind = match.group(2)
-            var = match.group(3)
-        desc = self.parse_body(startpos=match.end())
-        self.doc.add_attribute(var, kind, desc)
+        pass
 
     def parse_raise(self, match):
         """Parses reST raises fields.
@@ -195,13 +145,7 @@ class RestParser(BaseParser):
             match (re.MatchObject): The match object for the
                 field expression.
         """
-        # parse group if match is for raises group
-        if not match.group(2):
-            self.parse_group(match)
-            return
-        kind = match.group(2)
-        desc = self.parse_body(startpos=match.end())
-        self.doc.add_raises(kind, desc)
+        pass
 
     def parse_group(self, match):
         """Parses reST group consolidated field.
@@ -215,23 +159,4 @@ class RestParser(BaseParser):
 
         .. _`Epydoc Fields`: http://epydoc.sourceforge.net/fields.html#rst
         """
-        group = match.group(1).lower()
-        if group in ("example", "examples"):
-            body = self.parse_body(startpos=match.end())
-            self.doc.add_element(("example", body))
-            return
-        self.lines.next()
-        while self.lines.has_next() and line_utils.is_indented(self.current_line):
-            line = self.current_line
-            indent = line_utils.get_indent(line)
-            split = line.split(":", 1)
-            name = split.pop(0).strip()
-            kind = split.pop(0).strip() if split else None
-            body = self.parse_body(indent + 1, startpos=len(line))
-            if group in ("attributes", "variables", "ivariables", "cvariables"):
-                self.doc.add_attribute(name, kind, body)
-            elif group in ("exceptions", "raises"):
-                self.doc.add_raises(name, body)
-            else:
-                optional = name.lstrip("*") in self._keywords
-                self.doc.add_arg(name, kind, body, optional)
+        pass
